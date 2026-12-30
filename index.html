@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kirby movement museum</title>
+<meta name="description" content="An illustrated museum of how Kirby moves in Kirby's Adventure on the NES. Frame-by-frame players show real footage beside speed graphs for walking, running, jumping, sliding and floating, with a wing on slopes and edge cases. Visitors play, pause and step through each clip and can show Kirby's collision points. An enemy wing films over forty enemies and mini-bosses one at a time and shows all 25 copy abilities. Bright sky blue, grass green and pink with a golden status bar. A game physics explainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Titan+One&display=swap">
+<style>
+:root{--sky:#68a6ff;--pink:#fcd6f5;--rose:#c2387f;--grass:#227700;--lime:#7bc211;--deep:#003d00;--gold:#d49d29;--cream:#f9e7b5;--ink:#3d1c00;--line:#e6dccb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:16px}
+h1,h2,h3{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.4vw,40px)}h3{font-size:22px}
+p{margin:0;max-width:66ch}p+p{margin-top:.7em}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto;display:grid;gap:clamp(22px,3vw,38px)}
+.hero{background:var(--sky)}.pink{background:var(--pink)}.grass{background:var(--deep);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.wide{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:820px){.two,.wide{grid-template-columns:minmax(0,1fr)}}
+.txt{display:grid;gap:14px;align-content:start}
+nav{background:var(--grass);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:#fff;font-weight:900;text-decoration:none;padding:13px 14px}nav a:hover{background:var(--deep)}
+a{color:inherit}:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.big{font:400 clamp(40px,7vw,64px)/1 "Titan One","Arial Black",sans-serif}
+/* player */
+.pl{margin:0;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--gold);color:var(--ink)}
+.scr{display:grid;gap:4px;background:var(--ink)}.scr.d{grid-template-columns:1fr 1fr}
+.scr div{position:relative;background:var(--sky)}.scr canvas{display:block;width:100%;aspect-ratio:248/176;image-rendering:pixelated}
+.scr b{position:absolute;left:8px;top:8px;background:#fff;color:var(--ink);padding:2px 9px;border-radius:20px;font-size:14px;line-height:1.4}
+.hud{padding:10px;display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button{font:900 15px Nunito,sans-serif;min-width:44px;height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--cream);color:var(--ink);cursor:pointer;padding:0 11px}
+.row button:hover{background:#fff}.row button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.read{background:var(--cream);border:2px solid var(--ink);border-radius:10px;padding:7px 11px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:4px 18px}
+.read i{font-style:normal;display:inline-block;min-width:3.2em;text-align:right}
+.keys{display:inline-flex;gap:3px}.keys u{text-decoration:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;border:1.5px solid #a78b52;color:#7c6330}.keys u.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.gr{display:block;width:100%;height:112px;background:#fff;border:2px solid var(--ink);border-radius:10px;touch-action:pan-y;cursor:ew-resize}
+figcaption{font-size:15px;font-weight:700;padding:0 2px}
+/* enemies */
+.zoo{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.zoo article{display:grid;gap:7px;align-content:start}.zoo button{padding:0;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;display:block;width:100%}
+.zoo canvas{display:block;width:100%;aspect-ratio:248/176;image-rendering:pixelated}.zoo h4{margin:0;font-weight:900;font-size:17px;line-height:1.25}.zoo p{font-size:15px;line-height:1.4}
+.ab{display:flex;gap:11px;align-items:center}.ab i{flex:none;width:57px;height:81px;background:url(enemies/abilities.webp) 0 0/1425px 81px;image-rendering:pixelated;border-radius:5px}
+/* bars */
+.bars{display:grid;gap:9px;align-self:start}.bars h3{margin-bottom:4px}
+.b{display:grid;grid-template-columns:minmax(96px,10em) minmax(0,1fr);gap:10px;align-items:center;font-weight:700;font-size:15px}
+.b span{display:flex;align-items:center;gap:8px}.b span::before{content:"";height:18px;width:calc((100% - 58px)*var(--w));background:var(--c,var(--grass));border-radius:0 4px 4px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}.facts div{border-top:4px solid var(--gold);padding-top:9px}.facts strong{display:block;margin-bottom:6px;font:400 25px/1.12 "Titan One","Arial Black",sans-serif}.facts{font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}.tiles canvas{width:100%;max-width:210px;aspect-ratio:1;image-rendering:pixelated;border:3px solid #fff;border-radius:8px;display:block;margin-bottom:8px}.tiles{font-size:15px}.tiles code{color:var(--cream)}
+code{font:700 .92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child,th.l,td.l{text-align:left}th{font-weight:900}
+details{border-top:3px solid var(--ink);padding-top:12px}summary{cursor:pointer;font:400 22px "Titan One",sans-serif;min-height:44px}
+.note{font-size:15px}.grass .note{color:#cfe8c0}
+footer{background:var(--grass);color:#fff}
+@media(max-width:420px){.b{grid-template-columns:88px minmax(0,1fr)}}
+</style></head><body>
+
+<header class="band hero"><div class="in two wide">
+ <div class="txt"><h1>Kirby movement museum</h1>
+ <p>Every number here was read out of the <b>Kirby's Adventure</b> cartridge (NES, 1993), then checked by playing the real game one frame at a time.</p>
+ <p>The strangest find: <b>its hills are lopsided.</b> Kirby climbs a steep hill 41% faster going left than going right, because half of a trigonometry fix is missing.</p>
+ <p class="note">Press play, or drag across a graph to move through time. “Points” shows the spots on Kirby that feel for the ground.</p></div>
+ <div data-p="steep" data-g="vx" data-cap="A run over a steep hill. Watch the speed sag, then jump past flat-ground speed on the way down." data-pts="1"></div>
+</div></header>
+<nav aria-label="Exhibits"><a href="#walk">Walk and run</a><a href="#jump">Jump</a><a href="#slide">Slide</a><a href="#float">Float and swim</a><a href="#slopes">Slopes</a><a href="#clouds">Clouds</a><a href="#odd">Edge cases</a><a href="#enemies">Enemies</a><a href="#abilities">Abilities</a><a href="#tables">All the numbers</a></nav>
+
+<section class="band" id="walk"><div class="in">
+ <div class="two wide"><div class="txt"><h2>Kirby is measured in 256ths of a pixel</h2>
+ <p>The game stores his position in units far finer than the screen can show. A walking speed of 332 means 332/256, or about 1.3 pixels every frame, sixty times a second.</p>
+ <p>Speed ramps up in a straight line: 32 more each frame until he hits the limit. Let go and he loses 14 a frame. Push the other way and he brakes at 48.</p>
+ <h3>What counts as a double tap?</h3>
+ <p>Two tests, and both must pass. The second tap has to come within 15 frames of letting go, <b>and</b> Kirby must still be rolling from the first. After a tiny 4-frame tap he stops so soon that only 6 frames are allowed.</p></div>
+ <div data-p="run" data-g="vx" data-cap="Tap, tap and hold: the notch in the graph is the gap between taps."></div></div>
+ <div class="bars" id="caps"><h3>Top speeds on flat ground</h3></div>
+</div></section>
+
+<section class="band pink" id="jump"><div class="in">
+ <div class="two wide"><div class="txt"><h2>Holding A buys height for 24 frames</h2>
+ <p>Every normal jump leaves the ground at 880 upward, and gravity takes back 32 a frame. Letting go early chops the climb down to 144 at once, which is why short hops feel so crisp.</p>
+ <p>At the very top the speed goes from −16 straight to +32. The +16 step you would expect never happens, because Kirby changes from “jumping” to “falling” there and falling begins fresh from zero.</p>
+ <p>Falling stops speeding up at 640, two and a half pixels a frame.</p></div>
+ <div data-p="jumptap,jumpfull" data-l="Tap,Hold" data-g="h" data-cap="A two-frame tap reaches 5 pixels. A full hold reaches 49, just over three blocks."></div></div>
+ <div class="bars" id="hold"><h3>Jump height by how long A is held</h3></div>
+</div></section>
+
+<section class="band" id="slide"><div class="in two wide">
+ <div class="txt"><h2>Every slide is the same slide</h2>
+ <div class="big">60.8 px</div>
+ <p>A slide starts at 677 no matter what. A dash into it adds nothing: the running speed is thrown away and replaced. It then sheds 14 a frame, and once it drops under 192 the game simply stops him.</p>
+ <p>That is 35 frames and 60.8 pixels, every time, on flat ground, on ice, even up a gentle hill. Ice makes walking slippery but does nothing to a slide.</p></div>
+ <div data-p="slide" data-g="vx" data-cap="The cliff at the end is the cut-off at 192."></div>
+</div></section>
+
+<section class="band pink" id="float"><div class="in">
+ <div class="two"><div class="txt"><h2>Floating trades speed for sky</h2>
+ <p>Each flap pulls Kirby 80 faster upward per frame, up to 333. That is almost exactly his walking speed, turned on its side.</p>
+ <p>Stop flapping and he sinks gently, 20 a frame, to a limit of 256. Sideways he can manage only 192, less than two thirds of a walk. Puffing out the air hands him back to normal gravity.</p></div>
+ <div data-p="float" data-g="vy" data-cap="Flap up, drift right, sink, then puff. Below zero he is falling."></div></div>
+ <div class="two"><div class="txt"><h3>Water</h3>
+ <p>Underwater gravity is a quarter strength: 8 a frame, with a sinking limit of 224. A paddle sets him moving upward at 256, and the game allows one every 15 frames. Holding Down doubles the pull and raises the limit to 512.</p></div>
+ <div data-p="swim" data-g="vy" data-cap="Each sharp jump in the line is one paddle."></div></div>
+ <div class="two"><div class="txt"><h3>Kirby is a balloon</h3>
+ <p>Let a puffed-up Kirby sink into a pool and he won't go under. Water pushes him up by 32 a frame, toward a limit of 384, so he bobs on the surface like a bath toy.</p>
+ <p>A mouthful does the opposite. Swimming with an enemy in his cheeks, he sinks with twice the usual pull.</p></div>
+ <div data-p="balloon" data-g="vy" data-cap="Puff up, drift down into the pool, and bob."></div></div>
+</div></section>
+
+<section class="band grass" id="slopes"><div class="in">
+ <div class="txt"><h2>The slope wing</h2><p>Kirby's hills are built from six floor tiles and two ceiling tiles. The game keeps no picture of a hill's shape. Each one is a single line of arithmetic: given how far across the 16-pixel tile Kirby is, how high is the floor?</p></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="two wide"><div class="txt"><h3>Three toes and a magnet</h3>
+ <p>The game tests the ground at three points: under Kirby's middle, and 6 pixels to either side. On a slope the outer two are corrected for the tilt, so all three agree.</p>
+ <p>If the ground turns out to be within about 10 pixels of his feet, up or down, he is snapped onto it. That is why he hugs the hill at full speed and never skips off the top. In every hill, crest and valley I tested, his feet matched the formula exactly.</p></div>
+ <div data-p="gentle" data-g="vx" data-cap="A run over a gentle hill: 352 up, 608 down, 460 on the flat." data-pts="1"></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+ <div class="two"><div class="bars" id="walkcap"><h3>Walking limits by slope</h3></div><div class="bars" id="runcap"><h3>Running limits by slope</h3></div></div>
+ <p>Steep climbs are slower to start, too. Uphill, Kirby gains just 8 a frame on a steep hill and 16 on a gentle one, against 32 on the flat.</p>
+ <div class="two wide"><div class="txt"><h2>The lopsided hills</h2>
+ <p>Those limits are speed <i>along the ground</i>. On a 45° hill, part of that should go into climbing, so sideways motion ought to shrink by 1/√2, or 0.707. HAL knew this: there is a 256-entry table in the cartridge that does exactly that sum.</p>
+ <p>But the code asks only one question: is this a <code>/</code> tile? The mirror image, <code>\</code>, is never checked, so on those Kirby moves sideways at full speed.</p>
+ <p>The Japanese version has the same code and the same table, at the same address.</p></div>
+ <div data-p="upR,upL" data-l="Going right,Going left" data-g="h" data-cap="The same climb, mirrored, from the same button press. Going left wins easily."></div></div>
+ <div class="scroll"><table><thead><tr><th>Sideways speed, measured</th><th>Walk on /</th><th>Walk on \</th><th>Run on /</th><th>Run on \</th></tr></thead><tbody>
+ <tr><td>Uphill</td><td>113</td><td>160</td><td>226</td><td>320</td></tr><tr><td>Downhill</td><td>339</td><td>480</td><td>498</td><td>704</td></tr></tbody></table></div>
+ <div class="two wide"><div class="txt"><h2>Falling into the hill</h2>
+ <p>Speedrunners have long known that Kirby can slip inside a slope. I hunted for it by brute force: one-frame jumps from every frame of a walk uphill.</p>
+ <p>On the steep <code>/</code> hill, 4 of 400 tries worked, sinking him about 14 pixels deep within a quarter of a second. None of 320 tries worked on the <code>\</code> hill, and none of 400 on the gentle one.</p></div>
+ <div data-p="clip" data-g="h" data-cap="One-frame jump at exactly the wrong pixel. Step through it slowly." data-pts="1"></div></div>
+ <div class="facts"><div><strong>Landing has a rule</strong>To land on a slope Kirby must be moving into it. The game adds his sideways speed to his falling speed, using all of it on steep hills and half on gentle ones, and lets him land only if the sum points at the ground.</div>
+ <div><strong>Slides shrink on /</strong>A slide covers 60.8 pixels on nearly every surface, but starting on a steep / hill it covered 42.2 going up and 44.9 going down. It is the same missing-half bug.</div>
+ <div><strong>Four tiles nobody used</strong>The game has codes for gentle ceiling slopes, but none of its 327 rooms contain one. The collision table treats them as plain solid blocks.</div>
+ <div><strong>Standing is free</strong>Kirby never slips on a hill, even an icy one. He stood still for a second and a half on all four slopes without moving a 256th of a pixel.</div></div>
+ <div class="two"><div class="txt"><h3>Ceilings slope as well</h3><p>The whole game has 183 sloped ceiling tiles, in 10 of its 327 rooms. Float up into one and Kirby stops against it, then bobs along underneath.</p></div>
+ <div data-p="ceiling" data-g="vy" data-cap="Bumping along a sloped ceiling."></div></div>
+</div></section>
+
+<section class="band hero" id="clouds"><div class="in">
+ <div class="two wide"><div class="txt"><h2>Two kinds of cloud</h2>
+ <p>Platforms you can pass through from below come in two types, and they look much the same.</p>
+ <p><b>Plain ones</b> appear in 113 rooms. Once Kirby is on top, he stays there: Down, Down + A and Down + B all fail. The last two just make him slide.</p>
+ <p><b>Drop-through ones</b> are in only 18 rooms. Hold Down and he falls through in about five frames. A one-frame tap is too short.</p></div>
+ <div data-p="clouds" data-g="h" data-cap="Hold Down to drop through, then float back up and land on top."></div></div>
+ <div class="two wide"><div class="txt"><h3>Hills are clouds as well</h3>
+ <p>The part of the game that checks Kirby's head against ceilings knows only solid blocks and ceiling slopes. Floor slopes aren't on its list, so where a hill hangs in open air he can rise straight through it and land on the hillside.</p></div>
+ <div data-p="slopeup" data-g="h" data-cap="Up through the underside of a hill, then down onto its slope."></div></div>
+ <div class="two wide"><div class="txt"><h3>Wind doubles a jump</h3>
+ <p>Wind is a steady push added on top of whatever Kirby is doing. Three rooms have it. In the shaft in stage 3-4 it lifts him by 384 a frame, so a full jump climbs 99 pixels in place of 49, and he falls at 256 in place of 640. The other two rooms push him to the right.</p>
+ <p>The game has 12 winds ready, three strengths in each direction, but uses only two of them.</p></div>
+ <div data-p="wind" data-g="h" data-cap="One ordinary jump, held in the updraft of stage 3-4."></div></div>
+</div></section>
+
+<section class="band pink" id="odd"><div class="in">
+ <div class="txt"><h2>Sometimes it really was the game's fault</h2></div>
+ <div class="two wide"><div class="txt"><h3>The eaten jump</h3>
+ <p>Press a direction and A on exactly the same frame, and the jump never happens. It fails from standing, while coasting and when turning around. One frame apart in either order, it works.</p>
+ <p>A sixtieth of a second is easy to hit by accident. If you ever shouted “I <i>pressed</i> jump”, you may have been right.</p></div>
+ <div data-p="eaten,noteaten" data-l="Same frame,One frame later" data-g="h" data-cap="The same buttons, one frame apart."></div></div>
+ <div class="two wide"><div class="txt"><h3>No second chances at a ledge</h3>
+ <p>Many platform games let you jump for a few frames after walking off an edge. This one does not. The last grounded frames work, and then nothing does.</p>
+ <p>It won't remember an early press either. Tap A just before landing and nothing happens, even if you keep holding it.</p></div>
+ <div data-p="ledgeok,ledgelate" data-l="2 frames early,Too late" data-g="h" data-cap="Two frames decide it."></div></div>
+ <div class="two wide"><div class="txt"><h3>Ice makes stopping three times slower</h3>
+ <p>On ice Kirby speeds up by 24 a frame in place of 32, but slows by only 4 in place of 14. His top speeds stay the same. Let go at a walk and he skids 53 pixels.</p></div>
+ <div data-p="ice" data-g="vx" data-cap="Letting go of a run on ice. He is still skidding when he bumps into the wall."></div></div>
+ <div class="two wide"><div class="txt"><h3>A long fall bounces</h3>
+ <p>Fall far enough and Kirby tips over head first. When he lands he bounces, leaving the ground at 640 upward, the same speed as his fastest fall.</p></div>
+ <div data-p="longfall" data-g="h" data-cap="The bounce at the bottom of a long drop."></div></div>
+ <div class="two wide"><div class="txt"><h3>Sliding off a ledge</h3>
+ <p>In mid-air the slide pose ends, but its speed carries on, still losing 14 a frame until he touches down.</p></div>
+ <div data-p="slideoff" data-g="vx" data-cap="The slide carries out past the edge."></div></div>
+ <div class="two wide"><div class="txt"><h3>The floor that isn't there</h3>
+ <p>Lay a pass-through platform directly on solid ground and the ground stops working. Kirby walks in beside it and drops straight through the floor.</p>
+ <p>I found this by accident in my test room. The game's makers must have known, or been lucky: none of the 327 rooms has a spot where Kirby could walk into this layout.</p></div>
+ <div data-p="floorbug" data-g="h" data-cap="Only possible in the test room."></div></div>
+ <div class="txt"><h3>The paddle that was never set</h3>
+ <p>The wait between paddles is kept in a timer that the game never sets to zero when it starts. I watched every write from power-on to the first level, and there were none. So on the first swim after switching on, the timer holds whatever happened to be in memory. With the worst value, 255, holding Up did nothing for 68 frames at one real underwater entrance. With the timer cleared by hand, he paddled on the first frame.</p>
+ <p class="note">My emulator fills its memory with 255 at power-on. A real console's memory starts out unpredictable, so the wait there will vary.</p></div>
+</div></section>
+
+<section class="band" id="enemies"><div class="in">
+ <div class="two"><div class="txt"><h2>Meet the locals</h2>
+ <p>Everyone here was filmed alone with Kirby in the same test room, running the game's own code. Tap a picture to pause it.</p>
+ <p>Speeds use the same units as Kirby's. His walk is 332, so an ordinary Waddle Dee at 128 has no hope of keeping up. The fastest Waddle Dee manages 384.</p></div>
+ <div class="bars" id="census"><h3>How often each one is placed in the game</h3></div></div>
+ <div class="facts"><div><strong>Hills don't slow them</strong>I walked a Waddle Dee and a Wheelie over steep and gentle hills. Up, down or flat, their sideways speed never changed by even one unit. Slowing on slopes is just for Kirby.</div>
+ <div><strong>Twizzy is Bronto Burt</strong>The bird and the winged ball come in 12 matching variations. In all 10 that moved in my tests, their flight numbers were identical.</div>
+ <div><strong>19 understudies</strong>The game has 19 enemy variations that no room ever uses, including five Twizzies and five Scarfies. Two of them make their debut at the end of this wing.</div>
+ <div><strong>No easing in</strong>Kirby speeds up by degrees. A Waddle Dee is at full speed on his very first step.</div></div>
+ <div id="zoo" style="display:grid;gap:34px"></div>
+</div></section>
+<section class="band pink" id="abilities"><div class="in">
+ <div class="txt"><h2>Who tastes like what</h2><p>All 25 abilities, in the game's own numbering, starting from zero. Where an enemy is named, I fed Kirby that enemy and this is what he got. For the rest, I swapped the contents of his stomach just before he swallowed.</p><p>The last one isn't meant for ordinary rooms. The Star Rod brings its own gravity: Kirby jumps at 1,120 in place of 880, rising 78 pixels, and can fall twice as fast.</p></div>
+ <div class="zoo" id="abs"></div>
+</div></section>
+
+<section class="band" id="tables"><div class="in">
+ <div class="txt"><h2>All the numbers</h2><p>These are the complete movement tables from the cartridge. Units are 256ths of a pixel per frame. I caught the game using most of them. A dagger † means the code plainly asks for that row, but I haven't made it happen yet. Only one row, the fastest fall, is still a mystery. None of the 54 looks unused.</p></div>
+ <details open><summary>Falling and rising: 17 rows</summary><div class="scroll"><table id="tv"></table></div></details>
+ <details><summary>Moving sideways: 37 rows</summary><div class="scroll"><table id="th"></table></div></details>
+</div></section>
+<footer class="band"><div class="in two"><div class="txt"><h3>How this was made</h3><p>The hills were built inside the running game: a custom map was swapped in as a room loaded, so Kirby met them with his own unmodified code. Enemies were removed from some test rooms. The numbers come from the US version, revision 1.</p></div>
+<div class="txt"><h3>Thanks to</h3><p>Devin Acker's <a href="https://github.com/devinacker/kale">KALE</a> level editor, for the room and tile formats. The <a href="https://tasvideos.org/GameResources/NES/KirbysAdventure">TASVideos</a> runners, whose speed list agrees with these tables. The FCEUmm emulator. Kirby's Adventure is by HAL Laboratory and Nintendo. This is an unofficial fan project, with no connection to either.</p></div></div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), bars=(id,rows,max,c)=>$('#'+id).insertAdjacentHTML('beforeend',rows.map(([n,v,k])=>`<div class="b">${n}<span style="--w:${v/max};${k||c?`--c:${k||c}`:''}">${v}</span></div>`).join(''));
+bars('caps',[['Float',192],['Walk',332],['Run',460],['Slide, at start',677]],704,'var(--rose)');
+bars('hold',[['1 frame',1.6],['2',5],['4',11.5],['6',17.5],['8',23],['12',32.5],['20',45.5],['24 or more',49]],49,'var(--rose)');
+const S=['Flat','Gentle, up','Gentle, down','Steep, up','Steep, down'];
+bars('walkcap',[332,208,400,160,480].map((v,i)=>[S[i],v]),704);bars('runcap',[460,352,608,320,704].map((v,i)=>[S[i],v]),704);
+/* tables from ROM bank $21 */
+const V=[[32,640,'Jumping and falling'],[20,256,'Sinking while floating'],[8,224,'Underwater'],[64,2048,'Unknown †'],[16,512,'Underwater, holding Down'],[32,1280,'Ball'],[16,640,'Tornado, falling'],[-256,-384,'Tornado, rising'],[-80,-333,'Flapping up'],[16,640,'Knocked out of the air by an enemy'],[4,224,'The same, underwater †'],[64,640,'Hi-Jump; bouncing after a long fall'],[-32,-384,'Puffed up, in water'],[128,1024,'Stone'],[16,384,'Underwater with a full mouth'],[32,1280,'Star Rod, jumping and falling'],[64,1280,'Star Rod, bouncing after a long fall']];
+$('#tv').innerHTML='<thead><tr><th>Row</th><th class="l">Used for</th><th>Change per frame</th><th>Limit</th></tr></thead><tbody>'+V.map((r,i)=>`<tr><td>${i}</td><td class="l">${r[2]}</td><td>${r[0]>0?'+':'−'}${Math.abs(r[0])}</td><td>${r[1]<0?'−':''}${Math.abs(r[1])}</td></tr>`).join('');
+const H=[[32,14,332],[16,14,208],[32,14,400],[8,14,160],[32,14,480],[32,14,460],[16,14,352],[32,14,608],[8,14,320],[32,14,704],[22,14,332,'In the air'],[0,48,0,'Braking to turn around'],[22,9,192,'Floating'],[64,14,512],[11,5,153],[6,5,96],[11,5,192],[3,5,64],[11,5,256],[8,9,268,'Underwater'],[0,14,1024],[48,14,460],[24,14,288],[48,14,576],[12,14,192],[48,14,768],[24,4,332],[12,4,208],[24,4,400],[6,4,160],[24,4,480],[24,4,460],[12,4,352],[24,4,608],[6,4,320],[24,4,704],[0,8,0]];
+[[0,'Walk'],[5,'Run'],[14,'Walking underwater'],[21,'Ball'],[26,'Ice walk'],[31,'Ice run']].forEach(([o,n])=>S.forEach((s,i)=>H[o+i][3]=n+', '+s.toLowerCase()+([15,16,17,18,23,28,30,32,33,34,35].includes(o+i)?' †':'')));H[13][3]='Hi-Jump, steering';H[20][3]='Wheel';H[36][3]='Braking to turn around on ice';
+$('#th').innerHTML='<thead><tr><th>Row</th><th class="l">Used for</th><th>Speeds up by</th><th>Slows by</th><th>Limit</th></tr></thead><tbody>'+H.map((r,i)=>`<tr><td>${i}</td><td class="l">${r[3]}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+/* slope tiles drawn from the formulas */
+const T=[['Steep /','15 − x',x=>15-x],['Steep \\','x',x=>x],['Gentle up, first half','15 − x/2',x=>15-(x>>1)],['Gentle up, second half','7 − x/2',x=>7-(x>>1)],['Gentle down, first half','x/2',x=>x>>1],['Gentle down, second half','8 + x/2',x=>8+(x>>1)],['Ceiling /','solid down to 15 − x',x=>15-x,1],['Ceiling \\','solid down to x',x=>x,1]];
+$('#tiles').innerHTML=T.map(t=>`<div><canvas width="16" height="16" role="img" aria-label="${t[0]} tile"></canvas><b>${t[0]}</b><br><code>${t[1]}</code></div>`).join('');
+document.querySelectorAll('#tiles canvas').forEach((c,i)=>{const g=c.getContext('2d'),t=T[i];g.fillStyle='#68a6ff';g.fillRect(0,0,16,16);for(let x=0;x<16;x++){const y=t[2](x);g.fillStyle='#227700';t[3]?g.fillRect(x,0,1,y+1):g.fillRect(x,y,1,16-y);g.fillStyle='#7bc211';g.fillRect(x,y,1,1)}});
+/* players */
+const KEY=[['L','◀','Left'],['R','▶','Right'],['U','▲','Up'],['D','▼','Down'],['B','B','B'],['A','A','A']],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAME={vx:'Sideways speed',vy:'Upward speed',h:'Height, pixels'};
+function player(el,data){
+ const names=el.dataset.p.split(','),D=names.map(n=>data[n]),lab=(el.dataset.l||'').split(','),kind=el.dataset.g,N=Math.max(...D.map(d=>d.n));
+ let t=0,play=false,rate=1,pts=!!el.dataset.pts,last=0,seen=false,user=false; const im=names.map(()=>null);
+ el.innerHTML=`<figure class="pl"><div class="scr ${D.length>1?'d':''}">${names.map((n,i)=>`<div><canvas width="248" height="176" role="img" aria-label="${D[i].title}"></canvas>${lab[i]?`<b>${lab[i]}</b>`:''}</div>`).join('')}</div><div class="hud"><figcaption>${el.dataset.cap}</figcaption><canvas class="gr" role="img" aria-label="${NAME[kind]} over time"></canvas><div class="read">${names.map((n,i)=>`<span>${lab[i]?lab[i]+': ':''}<span class="keys">${KEY.map(k=>`<u title="${k[2]}">${k[1]}</u>`).join('')}</span></span><span>${NAME[kind]} <i></i></span>`).join('')}<span>Frame <i class="fr"></i></span></div><div class="row"><button class="pp">Play</button><button class="bk" aria-label="Back one frame">−1</button><button class="fw" aria-label="Forward one frame">+1</button><button class="sl" aria-pressed="false">Slow</button><button class="pt" aria-pressed="${pts}">Points</button></div></div></figure>`;
+ const cv=[...el.querySelectorAll('.scr canvas')],gr=$('.gr',el),ks=[...el.querySelectorAll('.keys')],vals=[...el.querySelectorAll('.read i:not(.fr)')];
+ const val=(d,f)=>{const q=d.f[Math.min(f,d.n-1)];return kind=='vx'?Math.abs(q[2]):kind=='vy'?-q[3]:Math.round((d.f[0][1]-q[1])*10)/10};
+ let lo=0,hi=0;D.forEach(d=>d.f.forEach((_,i)=>{const v=val(d,i);lo=Math.min(lo,v);hi=Math.max(hi,v)}));
+ const col=['#c2387f','#227700'];
+ function graph(){const w=gr.clientWidth,h=gr.clientHeight,r=devicePixelRatio||1;if(!w)return;if(gr.width!=Math.round(w*r)){gr.width=Math.round(w*r);gr.height=Math.round(h*r)}
+  const g=gr.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);const L=54,Rr=12,X=f=>L+f/(N-1)*(w-L-Rr),Y=v=>h-14-(v-lo)/(hi-lo||1)*(h-28);
+  g.font='700 13px Nunito,sans-serif';g.fillStyle='#3d1c00';g.textAlign='right';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#e6dccb';
+  [...new Set([lo,0,hi])].forEach(v=>{g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rr,Y(v));g.stroke();g.fillText(String(v).replace('-','−'),L-6,Y(v))});
+  D.forEach((d,i)=>{g.strokeStyle=col[i];g.lineWidth=2;g.lineJoin='round';g.beginPath();for(let f=0;f<d.n;f++)g.lineTo(X(f),Y(val(d,f)));g.stroke()});
+  g.strokeStyle='#3d1c00';g.lineWidth=1.5;g.beginPath();g.moveTo(X(t),6);g.lineTo(X(t),h-6);g.stroke();
+  D.forEach((d,i)=>{const f=Math.min(t,d.n-1);g.fillStyle='#fff';g.beginPath();g.arc(X(f),Y(val(d,f)),6,0,7);g.fill();g.fillStyle=col[i];g.beginPath();g.arc(X(f),Y(val(d,f)),4,0,7);g.fill()});
+ }
+ function draw(){D.forEach((d,i)=>{const f=Math.min(t,d.n-1),q=d.f[f],g=cv[i].getContext('2d');if(im[i]&&im[i].complete&&im[i].naturalWidth)g.drawImage(im[i],f%8*248,(f>>3)*176,248,176,0,0,248,176);
+   if(pts){const x=Math.floor(q[0])-q[5]-8,y=Math.floor(q[1])-q[6]+7;for(const o of[-6,0,6]){g.fillStyle='#000';g.fillRect(x+o-1,y-1,3,3);g.fillStyle='#ffe100';g.fillRect(x+o,y,1,1)}}
+   const on=q[7].split('+');[...ks[i].children].forEach((u,j)=>u.classList.toggle('on',on.includes(KEY[j][0])));vals[i].textContent=String(val(d,f)).replace('-','−')});
+  $('.fr',el).textContent=t;graph()}
+ const pp=$('.pp',el),set=p=>{play=p;pp.textContent=p?'Pause':'Play';if(p){last=0;requestAnimationFrame(step)}};let acc=0;
+ function step(ts){if(!play)return;if(last)acc+=(ts-last)/1000*60.1*rate;last=ts;if(acc>=1){const k=Math.min(Math.floor(acc),6);acc%=1;t+=k;if(t>=N+40)t=0;const s=t;t=Math.min(t,N-1);draw();t=s}requestAnimationFrame(step)}
+ const mv=n=>{user=true;set(false);t=(Math.min(t,N-1)+n+N)%N;draw()};
+ pp.onclick=()=>{user=true;set(!play)};$('.bk',el).onclick=()=>mv(-1);$('.fw',el).onclick=()=>mv(1);
+ $('.sl',el).onclick=e=>{rate=rate==1?.2:1;e.target.setAttribute('aria-pressed',rate!=1)};$('.pt',el).onclick=e=>{pts=!pts;e.target.setAttribute('aria-pressed',pts);const s=t;t=Math.min(t,N-1);draw();t=s};
+ const scrub=e=>{const b=gr.getBoundingClientRect();user=true;set(false);t=Math.max(0,Math.min(N-1,Math.round((e.clientX-b.left-56)/(b.width-70)*(N-1))));draw()};
+ gr.onpointerdown=e=>{gr.setPointerCapture(e.pointerId);scrub(e)};gr.onpointermove=e=>{if(e.buttons)scrub(e)};
+ const near=new IntersectionObserver(([x])=>{if(x.isIntersecting)names.forEach((n,i)=>{if(!im[i]){im[i]=new Image;im[i].onload=()=>draw();im[i].src='clips/'+n+'.webp'}});else names.forEach((n,i)=>{im[i]=null})},{rootMargin:'900px'});near.observe(el);
+ const vis=new IntersectionObserver(([x])=>{seen=x.isIntersecting;if(!seen)set(false);else if(!user&&!calm)set(true)},{threshold:.5});vis.observe(el);
+ const size=new ResizeObserver(()=>{const s=t;t=Math.min(t,N-1);graph();t=s});size.observe(gr);t=Math.min(30,N-1);draw();
+}
+fetch('clips.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>document.querySelectorAll('[data-p]').forEach(el=>player(el,d))).catch(()=>document.querySelectorAll('[data-p]').forEach(el=>{el.textContent='This recording could not be loaded. Try reloading the page.'}));
+/* enemies */
+bars('census',[['Waddle Dee',137],['Bronto Burt',126],['Blade Knight',72],['Gordo',57],['Shotzo',53],['Parasol enemies',51],['Bounder',47],['Sparky',46]],150,'var(--rose)');
+fetch('enemies.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ const nm=Object.fromEntries(d.ab.map(a=>[a.i,a.n]));
+ $('#zoo').innerHTML=d.groups.map(g=>`<div><h3 style="margin-bottom:14px">${g.g}</h3><div class="zoo">${g.e.map(e=>`<article data-e="${e.id}" data-n="${e.f}"${e.x?' data-x="1"':''}><button aria-label="Pause or play ${e.n}"><canvas width="248" height="176"></canvas></button><h4>${e.n}</h4><p>${e.v?`Usual speed ${e.v}`:'Stays put'}${e.rise>4?`, rises ${e.rise} px`:''}${e.ab!=null?`<br>Gives ${nm[e.ab]}`:''}</p></article>`).join('')}</div></div>`).join('');
+ $('#abs').innerHTML=d.ab.map((a,i)=>`<article data-e="k${String(a.i).padStart(2,'0')}" data-n="60"${a.x?' data-x="1"':''}><button aria-label="Pause or play ${a.n}"><canvas width="248" height="176"></canvas></button><div class="ab"><i style="background-position:-${i*57}px 0" role="img" aria-label="${a.n} portrait"></i><div><h4>${a.i}. ${a.n}</h4><p>${a.w.length?'From '+a.w.join(', '):a.i==24?'For the final battle':'Not from the enemies above'}${a.x?'<br><b>Flashes brightly.</b> Press to play':''}</p></div></div></article>`).join('');
+ const live=new Set;let run=false,t0=0;
+ const paint=(c,f)=>{c.f=f;if(c.im&&c.im.complete&&c.im.naturalWidth)c.g.drawImage(c.im,f%8*248,(f>>3)*176,248,176,0,0,248,176)};
+ const loop=ts=>{if(!live.size){run=false;return}const k=t0?Math.min(6,Math.floor((ts-t0)*.03005+.2)):1;if(k>0){t0=ts;live.forEach(c=>{if(!c.stop)paint(c,(c.f+k)%c.n)})}requestAnimationFrame(loop)};
+ const eye=new IntersectionObserver(L=>L.forEach(x=>{const c=x.target.c;if(x.isIntersecting){if(!c.im){c.im=new Image;c.im.onload=()=>paint(c,c.f);c.im.src='enemies/'+x.target.dataset.e+'.webp'}live.add(c);if(!run){run=true;t0=0;requestAnimationFrame(loop)}}else{live.delete(c);c.im=null}}),{rootMargin:'120px'});
+ document.querySelectorAll('[data-e]').forEach(a=>{a.c={g:$('canvas',a).getContext('2d'),f:a.dataset.x?3:20,n:+a.dataset.n,stop:calm||!!a.dataset.x,im:null};$('button',a).onclick=()=>{a.c.stop=!a.c.stop};eye.observe(a)});
+}).catch(()=>{$('#zoo').textContent='The enemy recordings could not be loaded. Try reloading the page.'});
+}
+</script></body></html>
